@@ -1,0 +1,6 @@
+{
+  "name": "Mô Phỏng Hình Học: Cắt Gập Hộp Chữ Nhật Tối Ưu Thể Tích",
+  "description": "Ứng dụng mô phỏng trực quan 2D và 3D bài toán cắt 8 tam giác vuông cân từ hình vuông để gập thành hình hộp chữ nhật không nắp có thể tích lớn nhất.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
