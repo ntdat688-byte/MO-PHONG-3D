@@ -1,0 +1,59 @@
+# Tự động đưa các mô phỏng trong thư mục public/ lên GitHub Pages
+# mỗi khi có thay đổi được đẩy lên nhánh main.
+name: Xuat mo phong len GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["public/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tạo trang mục lục các mô phỏng
+        run: |
+          mkdir -p site
+          cp -r public/. site/
+          {
+            echo '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">'
+            echo '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            echo '<title>Mô phỏng Toán – Tâm Đức</title>'
+            echo '<style>body{margin:0;font:17px/1.6 system-ui,sans-serif;background:#fbf9ff;color:#1b1430}'
+            echo 'header{background:linear-gradient(110deg,#6A2BE0,#A03BEA 55%,#E2478F);color:#fff;padding:28px 16px}'
+            echo 'h1{margin:0 auto;max-width:900px;font-size:32px}main{max-width:900px;margin:auto;padding:20px 16px}'
+            echo 'a{display:block;padding:14px 16px;margin:10px 0;background:#fff;border:1px solid #e2d7fb;border-radius:12px;color:#6A2BE0;font-weight:600;text-decoration:none}'
+            echo 'a:hover{border-color:#6A2BE0}</style></head><body>'
+            echo '<header><h1>Mô phỏng Toán – Hệ Thống Giáo Dục Tâm Đức</h1></header><main>'
+            for d in site/*/; do
+              n=$(basename "$d")
+              [ -f "$d/index.html" ] || continue
+              t=$(grep -o '<title>[^<]*</title>' "$d/index.html" | head -1 | sed 's/<[^>]*>//g')
+              echo "<a href=\"$n/\">${t:-$n}</a>"
+            done
+            echo '</main></body></html>'
+          } > site/index.html
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
